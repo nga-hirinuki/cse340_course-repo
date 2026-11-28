@@ -27,9 +27,16 @@
                         <a href="mailto:<%= organization.contact_email %>"><%= organization.contact_email %></a>
                     </div>
                 </div>
+                
+                <p><a href="/edit-organization/<%= organization.organization_id %>">Edit Organization</a></p>
+
             </li>
         <% }); %>
+
     </ul>
+    <p><a href="/new-organization">Add a new organization</a></p>
+    
+
 </main>
 
     <%- include('partials/footer') %>

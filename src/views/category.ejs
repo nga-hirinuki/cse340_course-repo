@@ -6,6 +6,7 @@
 <main>
         <h1><%= title %></h1>
         <p>Explore our available service opportunities by category:</p>
+        <a href="/edit-category/<%= categoryId %>">Edit Category</a>
 
         <% if (projects && projects.length > 0 && projects[0].project_id) { %>
             <ul class="categories-list">
@@ -20,8 +21,10 @@
             </ul>
         <% } else { %>
             <p>No service projects are currently assigned to this category.</p>
+            
         <% } %>
-         
+        
+        
     </main> 
 
     <%- include('partials/footer') %>

@@ -13,7 +13,6 @@ const getAllProjects = async () => {
     return result.rows;
 }
 
-
 const getUpcomingProjects = async (number_of_projects) => {
     const query = `
         SELECT p.project_id,
@@ -73,5 +72,55 @@ const getProjectsByOrganizationId = async (organizationId) => {
     return result.rows;
 };
 
+const createProject = async (title, description, location, date, organizationId) => {
+    const query = `
+      INSERT INTO service_projects (title, description, location, date, organization_id)
+      VALUES ($1, $2, $3, $4, $5)
+      RETURNING project_id;
+    `;
 
-export { getAllProjects, getUpcomingProjects, getProjectDetails, getProjectsByOrganizationId };
+    const queryParams = [title, description, location, date, organizationId];
+    const result = await db.query(query, queryParams);
+
+    if (result.rows.length === 0) {
+        throw new Error('Failed to create project');
+    }
+
+    if (process.env.ENABLE_SQL_LOGGING === 'true') {
+        console.log('Created new project with ID:', result.rows[0].project_id);
+    }
+
+    return result.rows[0].project_id;
+}
+
+const updateProject = async (projectId, title, description, location, date, organizationId) => {
+
+    const query = 
+    `UPDATE service_projects
+        SET title = $1,
+        description = $2,
+        location = $3,
+        date = $4,
+        organization_id =$5
+    WHERE project_id = $6
+    RETURNING project_id`;
+    
+    const queryParams = [title, description, location, date, organizationId, projectId];
+    const result = await db.query(query, queryParams);
+
+    if (result.rows.length === 0) {
+        throw new Error('Failed to update project');
+    }
+
+    if (process.env.ENABLE_SQL_LOGGING === 'true') {
+        console.log('Updated project with ID:', result.rows[0].project_id);
+    }
+
+    return result.rows[0].project_id;
+
+};
+
+
+
+
+export { getAllProjects, getUpcomingProjects, getProjectDetails, getProjectsByOrganizationId, createProject, updateProject };

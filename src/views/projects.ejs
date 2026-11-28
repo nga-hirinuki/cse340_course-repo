@@ -2,9 +2,12 @@
     <%- include('partials/header') %>
 
  <main class="projects-list">
-    <h1><%= title %></h1>
+     
+<h1><%= title %></h1>
 
-    <div class="projects-grid">
+
+
+<div class="projects-grid">
         <% projects.forEach(project => { %>
             <div class="project-card">
                 <!-- 1. Project Title linked to /project/[id] -->
@@ -31,7 +34,8 @@
                 <% } %>
             </div>
         <% }); %>
-    </div>
+</div>
+    
 </main>
 
 
