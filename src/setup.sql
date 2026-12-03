@@ -1,6 +1,19 @@
 -- service_projects Table
 -- ========================================
 
+-- 1. Create the parent table first
+CREATE TABLE organization (
+    organization_id INT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL
+);
+
+-- 2. Insert the 3 organizations so the foreign keys have valid targets
+INSERT INTO organization (organization_id, name) VALUES
+(1, 'BrightFuture Builders'),
+(2, 'GreenHarvest Growers'),
+(3, 'UnityServe Volunteers');
+
+-- 3. Create the service_projects table
 CREATE TABLE service_projects (
     project_id INT PRIMARY KEY,
     organization_id INT NOT NULL,
@@ -11,7 +24,7 @@ CREATE TABLE service_projects (
     FOREIGN KEY (organization_id) REFERENCES organization(organization_id)
 );
 
--- Insert 5 sample service projects for each organization (15 projects total)
+-- 4. Insert 5 sample service projects for each organization (15 projects total)
 INSERT INTO service_projects (project_id, organization_id, title, description, location, date) VALUES
 -- BrightFuture Builders (Organization ID: 1)
 (1, 1, 'Community Center Ramp Installation', 'Build accessible wheelchair ramps and handrails at the Eastside Community Center.', '142 Eastside Ave, Suite 4', '2026-12-01'),
@@ -34,24 +47,26 @@ INSERT INTO service_projects (project_id, organization_id, title, description, l
 (14, 3, 'Senior Home Repair & Safety Visit', 'Assist elderly residents with winter home maintenance, yard clearing, and safety checks.', 'Golden Years Residence, 650 Pine St', '2027-01-22'),
 (15, 3, 'Coat & Winter Supplies Drive', 'Gather and distribute warm winter coats, blankets, and essential supplies for community shelters.', 'Civic Center Plaza', '2027-02-01');
 
-
 -- Organization Table
 -- ========================================
 
+-- Remove the old table if it already exists so you can recreate it cleanly
+DROP TABLE IF EXISTS organization CASCADE;
+
 CREATE TABLE organization (
-    organization_id SERIAL PRIMARY KEY,
+    organization_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
     description TEXT NOT NULL,
-    contact_email VARCHAR(255) NOT NULL,
+    contact_email VARCHAR(255) NOT NULL UNIQUE,
     logo_filename VARCHAR(255) NOT NULL
 );
-
 
 INSERT INTO organization (name, description, contact_email, logo_filename)
 VALUES
 ('BrightFuture Builders', 'A nonprofit focused on improving community infrastructure through sustainable construction projects.', 'info@brightfuturebuilders.org', 'brightfuture-logo.png'),
 ('GreenHarvest Growers', 'An urban farming collective promoting food sustainability and education in local neighborhoods.', 'contact@greenharvest.org', 'greenharvest-logo.png'),
 ('UnityServe Volunteers', 'A volunteer coordination group supporting local charities and service initiatives.', 'hello@unityserve.org', 'unityserve-logo.png');
+
 
 
 -- Categories Table
@@ -72,49 +87,42 @@ VALUES
 -- public.service_projects_categories
 --=========================================
 
+-- 1. Create the junction table (using integer, not serial, for category_id)
 CREATE TABLE IF NOT EXISTS public.service_projects_categories
 (
     project_id integer NOT NULL,
-    category_id serial,
-    PRIMARY KEY (project_id, category_id)
+    category_id integer NOT NULL,
+    PRIMARY KEY (project_id, category_id),
+    CONSTRAINT "FK-project" FOREIGN KEY (project_id)
+        REFERENCES public.service_projects (project_id)
+        ON UPDATE NO ACTION
+        ON DELETE CASCADE,
+    CONSTRAINT "FK-category" FOREIGN KEY (category_id)
+        REFERENCES public.categories (category_id)
+        ON UPDATE NO ACTION
+        ON DELETE CASCADE
 );
 
-ALTER TABLE IF EXISTS public.service_projects_categories
-    ADD CONSTRAINT "FK-project" FOREIGN KEY (project_id)
-    REFERENCES public.service_projects (project_id) MATCH SIMPLE
-    ON UPDATE NO ACTION
-    ON DELETE NO ACTION
-    NOT VALID;
-
-ALTER TABLE IF EXISTS public.service_projects_categories
-    ADD CONSTRAINT "FK-category" FOREIGN KEY (category_id)
-    REFERENCES public.categories (category_id) MATCH SIMPLE
-    ON UPDATE NO ACTION
-    ON DELETE NO ACTION
-    NOT VALID;
-
-
-select * from public.service_projects_categories
-
-
+-- 2. Insert the project-to-category mappings
 INSERT INTO public.service_projects_categories (project_id, category_id) 
 VALUES 
     (1, 1),
     (2, 2),
-	(3, 3),
+    (3, 3),
     (4, 4),
-	(5, 1),
+    (5, 1),
     (6, 2),
-	(7, 3),
+    (7, 3),
     (8, 4),
-	(9, 1),
+    (9, 1),
     (10, 2),
-	(11, 3),
+    (11, 3),
     (12, 4),
     (13, 1),
-	(14, 2),
-	(15, 3);
+    (14, 2),
+    (15, 3);
 
-select * from public.service_projects_categories
+-- 3. Verify the inserted rows
+SELECT * FROM public.service_projects_categories;
 
 
