@@ -3,8 +3,8 @@
     <h1>Edit Category</h1>
     <form action="/edit-category/<%= category.category_id %>" method="POST">
         <div class="form-group">
-            <label for="name">Category Name</label>
-            <input type="text" id="name" name="name" value="<%= category.name %>" maxlength="100" required />
+            <label for="category_name">Category Name</label>
+            <input type="text" id="category_name" name="name" value="<%= category.category_name %>" maxlength="100" required />
         </div>
         <button type="submit">Update Category</button>
     </form>

@@ -164,7 +164,7 @@ p {
    ========================================================================== */
 .categories-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 1.5rem;
   list-style: none;
   margin-top: 2rem;
@@ -185,6 +185,7 @@ p {
   align-items: center;
   justify-content: center;
   text-align: center;
+  
 }
 
 /* Subtle mouse interaction feedback */

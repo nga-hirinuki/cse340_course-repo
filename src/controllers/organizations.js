@@ -89,7 +89,7 @@ const processEditOrganizationForm = async (req, res) => {
     // Set a success flash message
     req.flash('success', 'Organization updated successfully!');
 
-    res.redirect(`/organizations`);
+    res.redirect(`/organization-details/${organizationId}`);
 
     // Check for validation errors
     const results = validationResult(req);

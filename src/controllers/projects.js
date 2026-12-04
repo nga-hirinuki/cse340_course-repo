@@ -32,26 +32,25 @@ const showNewProjectForm = async (req, res) => {
     }
 
 const processNewProjectForm = async (req, res) => {
-    // Check for validation errors
+
+    const { title, description, location, date, organizationId } = req.body;
+    
+     // 2. Check for validation errors
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        // Loop through validation errors and flash them
         errors.array().forEach((error) => {
             req.flash('error', error.msg);
         });
-
-        // Redirect back to the new project form
-        return res.redirect(`/organization-details/${organizationId}`);
+        // 3. If there are errors, redirect back to the form with error messages
+        return res.redirect('/new-project');
     }
-
-    const { title, description, location, date, organizationId } = req.body;
 
         try {
         // Create the new project in the database
             const newProjectId = await createProject(title, description, location, date, organizationId);
 
             req.flash('success', 'New service project created successfully!');
-            res.redirect(`/organization-details/${organizationId}`);
+            res.redirect(`/project-details/${newProjectId}`);
         } catch (error) {
             console.error('Error creating new project:', error);
             req.flash('error', 'There was an error creating the service project.');
@@ -59,6 +58,7 @@ const processNewProjectForm = async (req, res) => {
         }
     };
 
+    // Validation rules for project form
     const projectValidation = [
     body('title')
         .trim()
@@ -80,6 +80,7 @@ const processNewProjectForm = async (req, res) => {
         .isInt().withMessage('Organization must be a valid integer')
 ];
 
+// Controller 4: Show edit project form
 const showEditProjectForm = async (req, res) => {
     const projectId = req.params.id;
     const project = await getProjectDetails(projectId);
@@ -98,7 +99,7 @@ const processEditProjectForm = async (req, res) => {
         errors.array().forEach((error) => {
             req.flash('error', error.msg);
         });
-        return res.redirect(`/project/${projectId}`);
+        return res.redirect(`/edit-project/${projectId}`);
         
     }
 

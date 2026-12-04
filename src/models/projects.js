@@ -72,6 +72,7 @@ const getProjectsByOrganizationId = async (organizationId) => {
     return result.rows;
 };
 
+// Assign a category to a project
 const createProject = async (title, description, location, date, organizationId) => {
     const query = `
       INSERT INTO service_projects (title, description, location, date, organization_id)
