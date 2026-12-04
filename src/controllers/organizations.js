@@ -71,7 +71,7 @@ const organizationValidation = [
         .notEmpty()
         .withMessage('Organization description is required')
         .isLength({ min: 35, max: 500 })
-        .withMessage('Organization description cannot exceed 500 characters'),
+        .withMessage('Organization description must be between 35 and 500 characters'),   
     body('contactEmail')
         .normalizeEmail()
         .notEmpty()
@@ -84,14 +84,7 @@ const processEditOrganizationForm = async (req, res) => {
     const organizationId = req.params.id;
     const { name, description, contactEmail, logoFilename } = req.body;
 
-    await updateOrganization(organizationId, name, description, contactEmail, logoFilename);
-    
-    // Set a success flash message
-    req.flash('success', 'Organization updated successfully!');
-
-    res.redirect(`/organization-details/${organizationId}`);
-
-    // Check for validation errors
+     // Check for validation errors
     const results = validationResult(req);
     if (!results.isEmpty()) {
         // Validation failed - loop through errors
@@ -99,8 +92,15 @@ const processEditOrganizationForm = async (req, res) => {
             req.flash('error', error.msg);
         });
 
-        // Redirect back to the edit organization form
-        return res.redirect('/edit-organization/' + req.params.id);
+    await updateOrganization(organizationId, name, description, contactEmail, logoFilename);
+    
+    // Set a success flash message
+    req.flash('success', 'Organization updated successfully!');
+
+    res.redirect(`/organization-details/${organizationId}`);
+
+    // Redirect back to the edit organization form
+    return res.redirect('/edit-organization/' + req.params.id);
     }
 
 };
