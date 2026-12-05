@@ -42,11 +42,12 @@ const processLoginForm = async (req, res) => {
         
         if (user) {
             // Store on req.session.user so app.js and processLogout recognize it
-            req.session.user = {
-                id: user.user_id,
-                name: user.name,
-                email: user.email
-            };
+           req.session.user = {
+            id: user.user_id,
+            name: user.name,
+            email: user.email,
+            role: user.role_name 
+};
             
             req.flash('success', 'Login successful!');
             req.session.save((err) => {
@@ -96,6 +97,29 @@ const showDashboard = (req, res) => {
         });
 };
 
+/**
+ * Middleware factory to require specific role for route access
+ * Returns middleware that checks if user has the required role
+ * 
+ * @param {string} role - The role name required (e.g., 'admin', 'user')
+ * @returns {Function} Express middleware function
+ */
+
+const requireRole = (role) => {
+    return (req, res, next) => {
+        if (!req.session.user || !req.session.user.role ) {
+            req.flash('error', 'You must be logged in to access this page.');
+            return res.redirect('/login');
+        }
+        if (req.session.user.role !== role) {
+            req.flash('error', 'You do not have permission to access this page.');
+            return res.redirect('/');
+        }
+        // User has required role, continue
+        next();
+    };
+};
 
 
-export { showRegistrationForm, processRegistrationForm, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard };
+
+export { showRegistrationForm, processRegistrationForm, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard, requireRole };

@@ -35,9 +35,10 @@ const createUser = async (name, email, passwordHash) => {
 const findUserByEmail = async (email) => {
     // SQL query to select a user from the users table based on their email address
     const query = `
-        SELECT user_id, name, email, password_hash, role_id
-        FROM public.users
-        WHERE email = $1;
+    SELECT u.user_id, u.email, u.password_hash, r.role_name 
+    FROM users u
+    JOIN roles r ON u.role_id = r.role_id
+    WHERE u.email = $1
     `;
 
     // Use parameterized queries to prevent SQL injection

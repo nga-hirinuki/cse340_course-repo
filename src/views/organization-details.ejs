@@ -10,7 +10,9 @@
         <a href="mailto:<%= organization.contact_email %>"><%= organization.contact_email %></a>
     </p>
 
-    <p><a href="/edit-organization/<%= organization.organization_id %>">Edit Organization</a></p>
+    <% if (user && user.role === 'admin') { %>
+        <p><a href="/edit-organization/<%= organization.organization_id %>">Edit Organization</a></p>
+    <% } %>
 
     <!-- 2. Project Cards Led by This Organization -->
     <h2>Upcoming Service Projects</h2>

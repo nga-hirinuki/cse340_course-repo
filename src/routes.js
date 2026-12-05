@@ -8,7 +8,7 @@ import { showOrganizationsPage, showOrganizationDetailsPage, showNewOrganization
 import { showCategoriesPage, showCategoryDetailsPage, showAssignCategoriesForm, processAssignCategoriesForm, categoryValidation, showNewCategoryForm, 
         processNewCategoryForm, showEditCategoryForm, processEditCategoryForm} from './controllers/categories.js';
 import { testErrorPage } from './controllers/errors.js';
-import {showRegistrationForm, processRegistrationForm, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard} from './controllers/user.js';
+import {showRegistrationForm, processRegistrationForm, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard, requireRole} from './controllers/user.js';
 
 const router = express.Router();
 
@@ -19,36 +19,37 @@ router.get('/', showHomePage);
 // organization
 router.get('/organizations', showOrganizationsPage);
 router.get('/organization-details/:id', showOrganizationDetailsPage);
-router.get('/new-organization', showNewOrganizationForm);
-router.post('/new-organization', organizationValidation, processNewOrganizationForm); // Route to handle new organization form submission
-router.get('/edit-organization/:id', showEditOrganizationForm);
-router.post('/edit-organization/:id', organizationValidation, processEditOrganizationForm);
+router.get('/new-organization', requireRole('admin'), showNewOrganizationForm); // Only admin can access new organization form
+router.post('/new-organization', requireRole('admin'), organizationValidation, processNewOrganizationForm); // Route to handle new organization form submission
+router.get('/edit-organization/:id', requireRole('admin'), showEditOrganizationForm); // Only admin can access edit organization form
+router.post('/edit-organization/:id', requireRole('admin'), organizationValidation, processEditOrganizationForm); // Only admin can submit edits
 
 // projects
 router.get('/projects', showUpcomingProjectsPage);
 router.get('/project-details/:id', showProjectDetailsPage);
-router.get('/new-project', showNewProjectForm);
-router.post('/new-project', projectValidation, processNewProjectForm);
-router.get('/edit-project/:id', showEditProjectForm);
-router.post('/edit-project/:id', projectValidation, processEditProjectForm);
+router.get('/new-project', requireRole('admin'), showNewProjectForm); // Only admin can access new project form
+router.post('/new-project', requireRole('admin'), projectValidation, processNewProjectForm); // Only admin can submit new project form
+router.get('/edit-project/:id', requireRole('admin'), showEditProjectForm); // Only admin can access edit project form
+router.post('/edit-project/:id', requireRole('admin'), projectValidation, processEditProjectForm); // Only admin can submit edits
 
 // categories
 router.get('/categories', showCategoriesPage);
 router.get('/category/:id', showCategoryDetailsPage);
-router.get('/assign-categories/:projectId', showAssignCategoriesForm);
-router.post('/assign-categories/:projectId', processAssignCategoriesForm);
-router.get('/new-category', showNewCategoryForm);
-router.post('/new-category', categoryValidation, processNewCategoryForm);
-router.get('/edit-category/:id', showEditCategoryForm);
-router.post('/edit-category/:id', categoryValidation, processEditCategoryForm);
+router.get('/assign-categories/:projectId', requireRole('admin'), showAssignCategoriesForm);
+router.post('/assign-categories/:projectId', requireRole('admin'), processAssignCategoriesForm);
+router.get('/new-category', requireRole('admin'), showNewCategoryForm); // Only admin can access new category form
+router.post('/new-category', requireRole('admin'), categoryValidation, processNewCategoryForm); // Only admin can submit new category form
+router.get('/edit-category/:id', requireRole('admin'), showEditCategoryForm); // Only admin can access edit category form
+router.post('/edit-category/:id', requireRole('admin'), categoryValidation, processEditCategoryForm); // Only admin can submit edits
 
 // user registration
 router.get('/register', showRegistrationForm);
 router.post('/register', processRegistrationForm);
 router.get('/login', showLoginForm);
 router.post('/login', processLoginForm);
-router.get('/logout', processLogout);
+router.get('/logout', processLogout); // Only admin can access logout
 router.get('/dashboard', requireLogin, showDashboard);
+
 
 
 
