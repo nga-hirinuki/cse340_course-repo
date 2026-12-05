@@ -1,0 +1,101 @@
+import bcrypt from 'bcrypt';
+import { createUser, authenticateUser } from '../models/users.js';
+
+// Show the registration form ===================================================================
+const showRegistrationForm = (req, res) => {
+    const title = 'User Registration';
+    res.render('register', { title: 'Register' });
+};
+
+const processRegistrationForm = async (req, res) => {
+    const { name, email, password } = req.body;
+
+   try { 
+    // Hash the password before storing it 
+        const saltRounds = 10;
+        const passwordHash = await bcrypt.hash(password, saltRounds);
+        // Create the user in the database
+        const userId = await createUser(name, email, passwordHash);
+        
+        // Redirect to the home page after successful registration
+        req.flash('success', 'Registration successful! You can now log in.');
+        res.redirect('/login');
+    } catch (error) {
+        console.error('Error creating user:', error);
+        req.flash('error', 'There was an error during registration. Please try again.');
+        res.redirect('/register');
+    }
+};
+// Show the login form ===================================================================
+const showLoginForm = (req, res) => {
+    // Render the login form view
+    res.render('login', { title: 'Login' });
+};
+// Process the login form submission
+const processLoginForm = async (req, res) => {
+    // Extract email and password from the request body
+    const { email, password } = req.body;
+    // Authenticate the user using the provided email and password
+    try {
+        // Call the authenticateUser function to verify credentials
+        const user = await authenticateUser(email, password);
+        
+        if (user) {
+            // Store on req.session.user so app.js and processLogout recognize it
+            req.session.user = {
+                id: user.user_id,
+                name: user.name,
+                email: user.email
+            };
+            
+            req.flash('success', 'Login successful!');
+            req.session.save((err) => {
+                if (err) {
+                    console.error('Error saving session:', err);
+                    return res.redirect('/login'); 
+            }
+            // Redirect to the home page after successful login
+            res.redirect('/dashboard');
+            });
+
+        } else {
+            // If authentication fails (the function returns null), redirect back to the login page with an error message
+            req.flash('error', 'Invalid email or password.');
+            res.redirect('/login');
+        }
+    // Handle any errors that occur during the authentication process
+    } catch (error) {
+        console.error('Error during login:', error);
+        req.flash('error', 'There was an error during login. Please try again.');
+        res.redirect('/login');
+    }
+};
+
+const processLogout = async (req, res) => {
+    if (req.session.user) {
+        delete req.session.user;
+    }
+    req.flash('success', 'Logout successful!');
+    res.redirect('/login');
+}
+
+const requireLogin = (req, res, next) => {
+    if (!req.session.user || !req.session.user.id) {
+        req.flash('error', 'You must be logged in to access this page.');
+        return res.redirect('/login');
+    }
+    next();
+};
+
+const showDashboard = (req, res) => {
+    const user = req.session.user;
+    res.render('dashboard', { 
+        title: 'Dashboard',
+        name: user.name,
+        email: user.email
+        });
+};
+
+
+
+export { showRegistrationForm, processRegistrationForm, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard };
