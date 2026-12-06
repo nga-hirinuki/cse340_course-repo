@@ -8,7 +8,7 @@ import { showOrganizationsPage, showOrganizationDetailsPage, showNewOrganization
 import { showCategoriesPage, showCategoryDetailsPage, showAssignCategoriesForm, processAssignCategoriesForm, categoryValidation, showNewCategoryForm, 
         processNewCategoryForm, showEditCategoryForm, processEditCategoryForm} from './controllers/categories.js';
 import { testErrorPage } from './controllers/errors.js';
-import {showRegistrationForm, processRegistrationForm, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard, requireRole} from './controllers/user.js';
+import {showRegistrationForm, processRegistrationForm, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard, requireRole, showUsersPage} from './controllers/user.js';
 
 const router = express.Router();
 
@@ -49,6 +49,7 @@ router.get('/login', showLoginForm);
 router.post('/login', processLoginForm);
 router.get('/logout', processLogout); // Only admin can access logout
 router.get('/dashboard', requireLogin, showDashboard);
+router.get('/users', requireRole('admin'), showUsersPage); // Only admin can access users page
 
 
 
