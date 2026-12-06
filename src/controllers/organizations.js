@@ -56,7 +56,9 @@ const processNewOrganizationForm = async (req, res) => {
 
     const organizationId = await createOrganization(name, description, contactEmail, logoFilename);
     req.flash('success', 'Organization added successfully!');
-    res.redirect(`/organization/${organizationId}`);
+    
+    // Redirect to the organization details page for the newly created organization
+    res.redirect(`/organization-details/${organizationId}`);
 };
 
 const organizationValidation = [
@@ -91,19 +93,18 @@ const processEditOrganizationForm = async (req, res) => {
         results.array().forEach((error) => {
             req.flash('error', error.msg);
         });
+         
+    return res.redirect('/edit-organization/' + req.params.id);
+    }
 
     await updateOrganization(organizationId, name, description, contactEmail, logoFilename);
     
     // Set a success flash message
     req.flash('success', 'Organization updated successfully!');
 
-    res.redirect(`/organization-details/${organizationId}`);
-
     // Redirect back to the edit organization form
-    return res.redirect('/edit-organization/' + req.params.id);
-    }
-
-};
+    return res.redirect(`/organization-details/${organizationId}`);
+    };
 
 
 

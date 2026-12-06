@@ -3,7 +3,7 @@
     
 <main>
     <h1><%= title %></h1>
-    <p>Here are a few of our partner organizations:</p>
+    <p>Here are a few of our partner  organizations:</p>
     <ul>
         <% organizations.forEach(organization => { %>
             <li class="card-container">
@@ -34,7 +34,7 @@
         <% }); %>
 
     </ul>
-    <% if (user && user.role_name === 'admin') { %>
+    <% if (user && user.role === 'admin') { %>
     <a href="/new-organization">Add New Organization</a>
 <% } %>
 

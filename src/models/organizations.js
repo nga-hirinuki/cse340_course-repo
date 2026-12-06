@@ -10,7 +10,7 @@ const getAllOrganizations = async() => {
 
     return result.rows;
 }
-
+// Retrieves details of a single organization by its ID.
 const getOrganizationDetails = async (organizationId) => {
     const query = `
         SELECT organization_id, name, description, contact_email, logo_filename
@@ -50,7 +50,7 @@ const createOrganization = async (name, description, contactEmail, logoFilename)
 
     return result.rows[0].organization_id;
 };
-
+// Updates an existing organization in the database.
 const updateOrganization = async (organizationId, name, description, contactEmail, logoFilename) => {
   const query = `
     UPDATE organization
