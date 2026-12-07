@@ -582,6 +582,7 @@ footer p {
 .button-group {
   display: flex;
   gap: 12px;
+  padding: 10px 0;
   margin-top: 10px;
 }
 
