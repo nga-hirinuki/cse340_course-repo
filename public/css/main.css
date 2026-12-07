@@ -1,33 +1,4 @@
-/* html, body {
-    background-color: lightblue;
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 20px;
-}
 
-body {
-    nav {
-        ul {
-            list-style-type: none;
-            padding: 0;
-        }
-
-        li {
-            display: inline;
-            margin-right: 15px;
-        }
-
-        a {
-            text-decoration: none;
-            color: #333;
-            font-weight: bold;
-
-            &:hover {
-                color: #0066cc;
-            }
-        }
-    }
-}                 */
 
 /* ==========================================================================
    1. VARIABLES & DESIGN SYSTEM (Accessibility & Themes)
@@ -162,37 +133,52 @@ p {
 /* ==========================================================================
    6. COMPONENT STYLES: CATEGORIES GRID (categories.ejs)
    ========================================================================== */
+
 .categories-list {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
   list-style: none;
-  margin-top: 2rem;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
 }
 
+/* Emerald card styling applied to ALL boxes */
 .categories-list li {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-top: 4px solid var(--primary); /* Visual accent anchor */
+  background-color: #fafffc;
+  border: 1px solid #cfd6d3;
+  border-top: 10px solid #0f766e;
   border-radius: 8px;
-  padding: 2rem 1.5rem;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--text-main);
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  overflow: hidden;
+}
+
+/* Hover lift & slightly deeper emerald tint */
+.categories-list li:hover,
+.categories-list li:focus-within {
+  transform: translateY(-4px);
+  background-color: #d1fae5;
+  box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.15);
+}
+
+/* Full-box clickable link with no underline */
+.categories-list li a {
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  
+  width: 100%;
+  height: 100%;
+  padding: 2rem 1.5rem;
+  box-sizing: border-box;
+  text-decoration: none;
+  color: var(--text-main);
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
-/* Subtle mouse interaction feedback */
-.categories-list li:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-}
+
 
 /* ==========================================================================
    7. GLOBAL FOOTER (Footer Partial Matching)
@@ -261,8 +247,9 @@ footer p {
    ========================================================================== */
 
 
-/* Grid container for the layout */
 .projects-grid {
+    list-style: none;
+    margin: 0;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 24px;
@@ -272,20 +259,23 @@ footer p {
 
 /* Individual Stacked Project Card */
 .project-card {
-    background: #ffffff;
+    position: relative;
+    background: #f9ffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     padding: 24px;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
     display: flex;
     flex-direction: column;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.project-card:hover {
+.project-card:hover,
+.project-card:focus-within {
     transform: translateY(-4px);
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
     border-color: #cbd5e1;
+    background: #ecf6ff;
 }
 
 /* Line 1: Title */
@@ -297,13 +287,28 @@ footer p {
     letter-spacing: -0.025em;
 }
 
+/* Removes "naked" underline/blue link styling */
+.project-name a,
+.project-card a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* Makes the entire card clickable */
+.project-name a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
 /* Line 2: Description */
 .project-desc {
     color: #4a5568;
     font-size: 0.95rem;
     line-height: 1.6;
     margin: 0 0 16px 0;
-    flex-grow: 1; /* Pushes the address and date to the bottom if text is short */
+    flex-grow: 1;
 }
 
 /* Line 3: Location / Address Row */
@@ -328,12 +333,14 @@ footer p {
     font-style: italic;
     grid-column: 1 / -1;
 }
+
 /* ==========================================================================
    10. ORGANIZATIONS LIST STYLES (organizations.ejs)
    ========================================================================== */
 
    /* Container (The <li> tag) holding the 2 columns */
 .card-container {
+  position: relative;
   display: flex;
   align-items: flex-start; 
   gap: 20px;               
@@ -342,8 +349,18 @@ footer p {
   border-radius: 8px;
   max-width: 500px;        
   background-color: #fff;
-  list-style: none;         /* Removes default list bullet points */
-  margin-bottom: 15px;      /* Spacing between your loop items */
+  list-style: none;
+  margin-bottom: 15px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Soft light-blue hover matching your other cards */
+.card-container:hover,
+.card-container:focus-within {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.08);
+  border-color: #cbd5e1;
+  background-color: #ecf6ff;
 }
 
 /* Left Column - Logo fixed sizing */
@@ -363,7 +380,7 @@ footer p {
   display: flex;
   flex-direction: column;
   flex-grow: 1;            
-  min-height: 80px;         /* Forces column height to align with the logo */
+  min-height: 80px;
 }
 
 /* Line 1: Name */
@@ -373,6 +390,21 @@ footer p {
   font-size: 1.25rem;
   font-weight: bold;
   color: #333;
+}
+
+/* Removes "naked" link styling on the Name/Card link */
+.name a,
+.card-container > a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Stretches the Name link across the entire card */
+.name a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
 }
 
 /* Line 2: Description */
@@ -385,12 +417,15 @@ footer p {
 
 /* Line 3: Email locked to the absolute bottom */
 .email {
-  margin-top: auto;        /* Pushes email to the bottom of the right column */
+  margin-top: auto;
   padding-top: 8px;
   font-size: 0.85rem;
 }
 
+/* Keeps the email link clickable ABOVE the full-card link overlay */
 .email a {
+  position: relative;
+  z-index: 2;
   color: #0066cc;          
   text-decoration: none;
 }
@@ -426,6 +461,7 @@ footer p {
     background-color: #d1ecf1;
     border-color: #bee5eb;
 }
+
 
 
 /* Personalized Users Directory ==================================*/
@@ -536,3 +572,55 @@ footer p {
         background-color: #fef3c7;
         color: #92400e;
     }
+
+
+
+/*Link Buttons (Global) ==================================*/
+
+
+    /* Optional container for side-by-side buttons */
+.button-group {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+/* Base class for ANY link button on the page */
+.link-btn {
+  display: inline-block;
+  padding: 6px 24px;
+  font-family: sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.link-btn:active {
+  transform: scale(0.98);
+}
+
+/* Color Modifiers */
+.btn-blue {
+  background-color: #0369a1; ;
+}
+.btn-blue:hover {
+  background-color: #1d4ed8;
+}
+
+.btn-orange {
+  background-color: #ea580c;
+}
+.btn-orange:hover {
+  background-color: #c2410c;
+}
+
+.btn-green {
+  background-color: #0f766e;
+}
+.btn-green:hover {
+  background-color: #115e59;
+}

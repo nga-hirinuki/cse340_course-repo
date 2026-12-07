@@ -35,9 +35,13 @@
     <% } else { %>
         No categories assigned.
     <% } %>
+
+
 <% if (user && user.role === 'admin') { %>
-    <p><a href="/edit-project/<%= project.project_id %>">Edit Project</a></p>
-    <a href="/assign-categories/<%= project.project_id %>">Edit Categories</a>
+    <div class="button-group">
+  <a href="/edit-project/<%= project.project_id %>" class="link-btn btn-green">Edit Project</a>
+  <a href="/assign-categories/<%= project.project_id %>" class="link-btn btn-green">Edit Categories</a>
+</div>
 <% } %>
 
 </main>
