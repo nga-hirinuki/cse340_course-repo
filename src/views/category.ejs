@@ -4,8 +4,11 @@
 <main>
         <h1><%= title %></h1>
         <p>Explore our available service opportunities by category:</p>
+        
         <% if (user && user.role === 'admin') { %>
-            <a href="/edit-category/<%= categoryId %>">Edit Category</a>
+             <div class="button-group">
+                <a href="/edit-category/<%= categoryId %>" class="link-btn btn-green">Edit Category</a>
+            </div>
         <% } %>
 
         <% if (projects && projects.length > 0 && projects[0].project_id) { %>
