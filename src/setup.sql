@@ -162,3 +162,17 @@ FROM users u
 JOIN roles r ON u.role_id = r.role_id;
 
 DELETE FROM users WHERE email = 'test@example.com';
+
+-- Creates a junction table to link users and projects (many-to-many relationship).
+-- Safely skips creation if the table already exists.
+CREATE TABLE IF NOT EXISTS volunteers (
+    -- Links to the users table; deletes this record if the user is deleted
+    user_id integer REFERENCES users( user_id) ON DELETE CASCADE,
+
+    -- Links to the projects table; deletes this record if the project is deleted
+    project_id integer REFERENCES service_projects(project_id) ON DELETE CASCADE,
+
+    -- Ensures each user-project pair is unique (prevents duplicate assignments)
+    PRIMARY KEY (user_id, project_id)
+);
+

@@ -1,5 +1,8 @@
 import bcrypt from 'bcrypt';
 import { createUser, authenticateUser, getAllUsers } from '../models/users.js';
+import { getVolunteeredProjectsByUserId } from '../models/volunteers.js';
+
+
 
 
 // Show the registration form ===================================================================
@@ -11,13 +14,13 @@ const showRegistrationForm = (req, res) => {
 const processRegistrationForm = async (req, res) => {
     const { name, email, password } = req.body;
 
-   try { 
-    // Hash the password before storing it 
+    try {
+        // Hash the password before storing it 
         const saltRounds = 10;
         const passwordHash = await bcrypt.hash(password, saltRounds);
         // Create the user in the database
         const userId = await createUser(name, email, passwordHash);
-        
+
         // Redirect to the home page after successful registration
         req.flash('success', 'Registration successful! You can now log in.');
         res.redirect('/login');
@@ -40,24 +43,24 @@ const processLoginForm = async (req, res) => {
     try {
         // Call the authenticateUser function to verify credentials
         const user = await authenticateUser(email, password);
-        
+
         if (user) {
             // Store on req.session.user so app.js and processLogout recognize it
-           req.session.user = {
-            id: user.user_id,
-            name: user.name,
-            email: user.email,
-            role: user.role_name 
-};
-            
+            req.session.user = {
+                id: user.id || user.user_id,                
+                name: user.name,
+                email: user.email,
+                role: user.role_name
+            };
+
             req.flash('success', 'Login successful!');
             req.session.save((err) => {
                 if (err) {
                     console.error('Error saving session:', err);
-                    return res.redirect('/login'); 
-            }
-            // Redirect to the home page after successful login
-            res.redirect('/dashboard');
+                    return res.redirect('/login');
+                }
+                // Redirect to the home page after successful login
+                res.redirect('/dashboard');
             });
 
         } else {
@@ -65,7 +68,7 @@ const processLoginForm = async (req, res) => {
             req.flash('error', 'Invalid email or password.');
             res.redirect('/login');
         }
-    // Handle any errors that occur during the authentication process
+        // Handle any errors that occur during the authentication process
     } catch (error) {
         console.error('Error during login:', error);
         req.flash('error', 'There was an error during login. Please try again.');
@@ -89,13 +92,17 @@ const requireLogin = (req, res, next) => {
     next();
 };
 
-const showDashboard = (req, res) => {
-    const user = req.session.user;
-    res.render('dashboard', { 
+const showDashboard = async (req, res) => {
+    const userId = req.session.user.user_id || req.session.user.id;
+
+    // Fetch the projects this user has volunteered for
+    const projects = await getVolunteeredProjectsByUserId(userId);
+
+    res.render('dashboard', {
         title: 'Dashboard',
-        name: user.name,
-        email: user.email
-        });
+        user: req.session.user,
+        projects // <-- Add this so dashboard.ejs can read it!
+    });
 };
 
 /**
@@ -108,7 +115,7 @@ const showDashboard = (req, res) => {
 
 const requireRole = (role) => {
     return (req, res, next) => {
-        if (!req.session.user || !req.session.user.role ) {
+        if (!req.session.user || !req.session.user.role) {
             req.flash('error', 'You must be logged in to access this page.');
             return res.redirect('/login');
         }
@@ -125,20 +132,20 @@ const requireRole = (role) => {
 // Show the users page ===================================================================
 
 const showUsersPage = async (req, res) => {
-   
-   try { 
-    // Fetch all users from the database
-    const users = await getAllUsers();
-    // Render the users page with the fetched users
-    res.render('users', { title: 'Registered Users', user: req.session.user, users });
+
+    try {
+        // Fetch all users from the database
+        const users = await getAllUsers();
+        // Render the users page with the fetched users
+        res.render('users', { title: 'Registered Users', user: req.session.user, users });
 
 
-    // Handle any errors that occur during the process
+        // Handle any errors that occur during the process
     } catch (error) {
-    console.error('Error fetching users:', error);
-    req.flash('error', 'There was an error fetching users. Please try again.');
-    // Redirect to the home page in case of error
-    res.redirect('/dashboard');
+        console.error('Error fetching users:', error);
+        req.flash('error', 'There was an error fetching users. Please try again.');
+        // Redirect to the home page in case of error
+        res.redirect('/dashboard');
     }
 };
 

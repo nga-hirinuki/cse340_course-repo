@@ -3,7 +3,7 @@ import { getUpcomingProjects, getProjectDetails, createProject, updateProject } 
 import { getCategoriesByProjectId } from '../models/categories.js';
 import { getAllOrganizations } from '../models/organizations.js';
 import {body, validationResult} from 'express-validator'
-
+import { isUserVolunteeringForProject } from '../models/volunteers.js';
 
 // Controller 2: Show top 5 upcoming projects page
 const showUpcomingProjectsPage = async (req, res) => {
@@ -21,7 +21,14 @@ const showProjectDetailsPage = async (req, res) => {
     const categories = await getCategoriesByProjectId(projectId);
     const title = `Project Details - ${projectDetails.title}`;
 
-    res.render('project-details', { title, project: projectDetails, categories });
+    // Check if the logged-in user is already volunteering for this project
+    let isVolunteering = false;
+    if (req.session.user) {
+        const userId = req.session.user.user_id || req.session.user.id;
+        isVolunteering = await isUserVolunteeringForProject(userId, projectId);
+    }
+
+    res.render('project-details', { title, project: projectDetails, categories, isVolunteering });
 };
 
 const showNewProjectForm = async (req, res) => {
@@ -115,6 +122,7 @@ const processEditProjectForm = async (req, res) => {
 };
 
 
+
 // Export all controller functions for your router
 export { showUpcomingProjectsPage, 
     showProjectDetailsPage, 
@@ -123,3 +131,7 @@ export { showUpcomingProjectsPage,
     projectValidation, 
     showEditProjectForm,
     processEditProjectForm };
+
+
+
+

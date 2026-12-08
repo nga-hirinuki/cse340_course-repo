@@ -2,13 +2,17 @@ import express from 'express';
 
 import { showProjectDetailsPage, showUpcomingProjectsPage,showNewProjectForm, processNewProjectForm, 
         projectValidation, showEditProjectForm, processEditProjectForm  } from './controllers/projects.js';
-import { showHomePage } from './controllers/index.js';
+import { showHomePage,  } from './controllers/index.js';
 import { showOrganizationsPage, showOrganizationDetailsPage, showNewOrganizationForm, 
         processNewOrganizationForm, organizationValidation, showEditOrganizationForm, processEditOrganizationForm} from './controllers/organizations.js';
 import { showCategoriesPage, showCategoryDetailsPage, showAssignCategoriesForm, processAssignCategoriesForm, categoryValidation, showNewCategoryForm, 
         processNewCategoryForm, showEditCategoryForm, processEditCategoryForm} from './controllers/categories.js';
 import { testErrorPage } from './controllers/errors.js';
 import {showRegistrationForm, processRegistrationForm, showLoginForm, processLoginForm, processLogout, requireLogin, showDashboard, requireRole, showUsersPage} from './controllers/user.js';
+import { showVolunteerForm, determineVolunteerAction, showMyVolunteeredProjectsPage } from './controllers/volunteers.js';
+
+
+
 
 const router = express.Router();
 
@@ -51,10 +55,15 @@ router.get('/logout', processLogout); // Only admin can access logout
 router.get('/dashboard', requireLogin, showDashboard);
 router.get('/users', requireRole('admin'), showUsersPage); // Only admin can access users page
 
+// volunteer routes
+router.get('/volunteer/:projectId', requireLogin, showVolunteerForm);
+// Show the user's dashboard with their volunteered projects
+router.get('/dashboard', requireLogin, showMyVolunteeredProjectsPage);
+// Handle adding or removing a project from the user's dashboard
+router.post('/volunteer/:projectId', requireLogin, determineVolunteerAction);
 
 
-
-// error-handling routes
+        // error-handling routes
 router.get('/test-error', testErrorPage);
 
 

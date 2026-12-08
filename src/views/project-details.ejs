@@ -39,9 +39,24 @@
 
 <% if (user && user.role === 'admin') { %>
     <div class="button-group">
-  <a href="/edit-project/<%= project.project_id %>" class="link-btn btn-green">Edit Project</a>
-  <a href="/assign-categories/<%= project.project_id %>" class="link-btn btn-green">Edit Categories</a>
-</div>
+        <a href="/edit-project/<%= project.project_id %>" class="link-btn btn-green">Edit Project</a>
+        <a href="/assign-categories/<%= project.project_id %>" class="link-btn btn-green">Edit Categories</a>
+    </div>
+<% } %>
+
+<% if (user) { %>
+   
+        <% if (isVolunteering) { %>
+            <p><strong>You are volunteering for this project.</strong></p>
+            <form action="/volunteer/<%= project.project_id %>" method="POST"> 
+                <button type="submit" class="button-group link-btn btn-orange" >Remove me as a volunteer</button>
+            </form>
+        <% } else { %>
+            <form action="/volunteer/<%= project.project_id %>" method="POST">
+                <button type="submit" class="link-btn btn-orange">Volunteer for this project</button>
+            </form>
+        <% } %>
+    </div>
 <% } %>
 
 </main>

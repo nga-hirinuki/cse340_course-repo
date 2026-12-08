@@ -94,4 +94,5 @@ const getAllUsers = async () => {
     return result.rows;
 };
 
+
 export { createUser, authenticateUser, getAllUsers };

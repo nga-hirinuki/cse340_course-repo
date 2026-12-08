@@ -3,7 +3,7 @@
 <main>
     <h1><%= title %></h1>
 
-    <p>Name: <%= name %></p>
+    <p>Name: <%= user.name %></p>
     <p>Username: <%= user.email %></p>
 
     <% if (user && user.role === 'admin') { %>
@@ -11,6 +11,46 @@
                 <p><a href="/users" class="link-btn btn-orange">View All Registered Users</a></p>
         </div>
     <% } %>
+
+    <% if (typeof projectId !== 'undefined' && projectId) { %>
+        <section class="volunteer-form-container">
+            <h2>Confirm Volunteer Action</h2>
+            <% if (isVolunteering) { %>
+                <p>You are currently signed up for this project. Would you like to remove yourself?</p>
+                <form action="/volunteer/<%= projectId %>" method="POST">
+                    <button type="submit" class="link-btn btn-orange">Remove Me from Project</button>
+                    <a href="/dashboard" class="link-btn">Cancel</a>
+                </form>
+            <% } else { %>
+                <p>Would you like to confirm volunteering for this service project?</p>
+                <form action="/volunteer/<%= projectId %>" method="POST">
+                    <button type="submit" class="link-btn">Confirm Volunteer</button>
+                    <a href="/dashboard" class="link-btn">Cancel</a>
+                </form>
+            <% } %>
+        </section>
+    <% } %>
+
+    <section class="volunteered-projects">
+        <h2>My Volunteered Projects</h2>
+        <% if (projects && projects.length > 0) { %>
+            <ul>
+                <% projects.forEach(project => { %>
+                    <li>
+                        
+                            <strong><%= project.title %></strong>
+                        
+                        - <%= project.organization_name %> (<%= project.date %>)
+                        <form action="/volunteer/<%= project.project_id %>" method="POST" style="display:inline;">
+                            <button type="submit" class="link-btn btn-orange">Remove</button>
+                        </form>
+                    </li>
+                <% }) %>
+            </ul>
+        <% } else { %>
+            <p>You have not volunteered for any projects yet.</p>
+        <% } %>
+    </section>
 
 </main>
 

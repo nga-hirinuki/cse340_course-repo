@@ -9,6 +9,10 @@
 <body>
     <nav >
         <ul class="nav-container">
+            <% if (isLoggedIn) { %>
+            <li class="nav-links"><a href="/dashboard">My Dashboard</a></li>
+            <% } %>
+            
             <li class="nav-links"><a  href="/">Home</a></li>
             <li class="nav-links"><a  href="/organizations">Organizations</a></li>
             <li class="nav-links"><a  href="/projects">Projects</a></li>
